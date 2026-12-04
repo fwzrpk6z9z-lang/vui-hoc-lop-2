@@ -129,7 +129,17 @@ table.hist th{background:#fff3e0;color:#e65100}
 .ball-row{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:10px 0}
 .ball-chip{display:inline-flex;align-items:center;justify-content:center;min-width:78px;height:78px;border-radius:50%;color:#fff;font-size:1.15rem;font-weight:700;box-shadow:inset -4px -5px 8px #0003,0 3px 6px #0002;padding:6px}
 table.vbt-tbl td{text-align:center;min-width:54px;font-size:1.25rem}
-@media (max-height:800px){
+.opt{display:flex;align-items:center;justify-content:center;gap:10px;position:relative}
+.opt-k{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:rgba(255,255,255,.92);color:#0277bd;font-size:.95rem;font-weight:800;flex:none;box-shadow:0 1px 3px #0002}
+.opt.ok .opt-k{color:#2e7d32}
+.opt.bad .opt-k{color:#c62828}
+.opt-v{flex:1;text-align:center;padding-right:10px}
+.opts.one .opt{justify-content:flex-start;padding:13px 14px}
+.opts.one .opt-v{text-align:left;padding-right:0}
+.badge-row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;margin:4px 0 6px}
+.badge-row .type-badge,.badge-row .lvl-badge{margin-left:0}
+#sc{font-weight:700;background:#fff8e1;color:#e65100;padding:4px 11px;border-radius:20px;white-space:nowrap}
+@media (max-height:800px) and (min-width:601px){
   body{padding:8px}
   .card{padding:14px 18px;max-width:920px}
   h1{font-size:1.38rem}
@@ -138,54 +148,109 @@ table.vbt-tbl td{text-align:center;min-width:54px;font-size:1.25rem}
   .subj-bar{margin:0 0 8px}
   .subj-btn{padding:8px 12px;font-size:1rem}
   .q{font-size:1.32rem;margin:8px 0}
-  .opt{font-size:1.25rem;padding:11px 8px}
+  .opt{font-size:1.25rem;padding:11px 10px}
   .read-box{max-height:28vh;overflow-y:auto;padding:8px 12px;font-size:.98rem}
 }
-@media (max-width:680px){
-  .opts{grid-template-columns:1fr}
-  .tabs{flex-wrap:wrap}
+@media (max-width:600px){
+  body{padding:8px;justify-content:flex-start}
+  .card{margin:0 auto;padding:12px 11px 14px;border-radius:18px;box-shadow:0 6px 20px #0000001f}
+  h1{font-size:1.18rem;line-height:1.28}
+  .sub{font-size:.79rem;margin:3px 0 8px;line-height:1.35}
+  .name-row{padding:8px;gap:6px;margin:0 0 8px;border-radius:12px}
+  .name-row label{font-size:.86rem;width:100%;text-align:left}
+  .name-row input{min-width:100%;max-width:100%;padding:7px 10px;font-size:16px!important}
+  .name-row .btn{flex:1;font-size:.78rem;padding:7px 6px;margin:0;white-space:nowrap}
+  .subj-bar{gap:6px;margin:0 0 8px}
+  .subj-btn{font-size:.92rem;padding:9px 8px;border-radius:12px;border-width:2px}
+  .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:8px}
+  .tab{max-width:none;font-size:.78rem;padding:8px 4px;border-radius:11px;line-height:1.2;display:flex;align-items:center;justify-content:center}
+  .tools{gap:4px;margin-bottom:6px}
+  .tools .btn{font-size:.76rem;padding:6px 8px;margin:1px;border-radius:10px}
+  details.cd{margin:6px 0;border-radius:12px}
+  details.cd summary{flex-wrap:wrap;padding:8px 9px;font-size:.9rem;gap:6px;line-height:1.3}
+  details.cd summary b{flex:1 1 55%;min-width:140px}
+  .lvl-sel{font-size:16px!important;padding:2px 5px;margin-left:auto}
+  .cnt{font-size:.76rem}
+  .ls{padding:2px 8px 8px 14px}
+  .ls label{font-size:.86rem;line-height:1.35;gap:7px;padding:4px 0}
+  input[type=checkbox]{width:18px;height:18px}
+  .done-tag{font-size:.74rem;padding:2px 6px}
+  .bar-bottom{gap:6px;padding:8px 0 2px;margin-top:8px}
+  .bar-bottom>span{display:none}
+  .bar-bottom label{font-size:.82rem;display:inline-flex;align-items:center;gap:4px}
+  .bar-bottom select{padding:5px 6px;font-size:16px!important;max-width:165px}
+  .bar-bottom .btn.go{width:100%;font-size:1.05rem;padding:11px 16px;margin:2px 0 0;border-radius:13px}
+  .top{gap:5px;font-size:.88rem}
+  .top .btn{font-size:.8rem;padding:6px 10px;margin:0;border-radius:10px}
+  #qn{font-weight:700;font-size:.88rem;white-space:nowrap}
+  .timer{font-size:.84rem;padding:4px 8px;white-space:nowrap}
+  #sc{font-size:.85rem;padding:4px 8px}
+  .bar{height:8px;margin:6px 0}
+  .badge-row{gap:4px;margin:2px 0 6px}
+  .badge{font-size:.76rem;padding:3px 8px;line-height:1.28;border-radius:12px;max-width:100%}
+  .type-badge,.lvl-badge{font-size:.74rem;padding:3px 8px;border-radius:12px}
+  .q{font-size:1.08rem;font-weight:600;line-height:1.42;margin:8px 0}
+  .pv{font-size:1.32rem;gap:6px;margin:6px 0}
+  .pr{max-width:100%}
+  .op{font-size:1.65rem}
+  .chip{font-size:.96rem;padding:4px 10px;border-radius:11px}
+  .emo{font-size:2.1rem;margin:4px 0}
+  .emo.sm{font-size:1.5rem}
+  .big-eq{font-size:1.52rem;margin:6px 0;word-break:break-word}
+  #h svg{max-width:100%;height:auto;max-height:135px}
+  .nl{overflow-x:auto;justify-content:flex-start;padding-bottom:4px}
+  .nl span{min-width:42px;padding:4px;font-size:1.12rem}
+  table.pic{font-size:1.15rem;display:block;overflow-x:auto}
+  table.pic td{padding:4px 8px}
+  table.pic td:first-child{font-size:.92rem}
+  .board-chip{font-size:1rem;padding:6px 10px;border-width:3px}
+  .ac-node{min-width:46px;height:42px;font-size:1.08rem;padding:0 7px}
+  .ac-arr{font-size:1.05rem}
+  .ac-arr i{font-size:.82rem;padding:1px 6px}
+  .ball-chip{min-width:62px;height:62px;font-size:.95rem}
+  .read-box{font-size:.93rem;line-height:1.5;padding:9px 11px;margin:6px auto;max-height:30dvh;overflow-y:auto}
+  .opts{grid-template-columns:1fr;gap:8px;margin-top:8px}
+  .opts.short-opts{grid-template-columns:1fr 1fr;gap:8px}
+  .opt{font-size:1rem;padding:10px 10px;border-radius:12px;min-height:46px;justify-content:flex-start}
+  .opts.short-opts .opt{justify-content:center;padding:10px 6px;font-size:1.05rem}
+  .opts.short-opts .opt-v{text-align:center;padding-right:4px}
+  .opt-v{text-align:left;padding-right:0;line-height:1.28}
+  .opt-k{width:24px;height:24px;font-size:.82rem}
+  .essay-box{padding:12px;margin:8px auto 4px;border-radius:14px}
+  .scratch-wrap{margin-bottom:8px}
+  .scratch-wrap label{font-size:.82rem}
+  .scratch-wrap input{font-size:16px!important;padding:6px 9px}
+  .essay-row{gap:8px;margin:4px 0 10px}
+  .essay-row b{font-size:1rem!important}
+  .essay-in{width:128px;font-size:1.32rem!important;padding:7px 8px;border-radius:11px;border-width:2.5px}
+  .essay-in.tv{width:min(76vw,240px);font-size:1.1rem!important}
+  .essay-unit{font-size:1.08rem}
+  #essayBtn,#nextBtn{width:100%;font-size:1rem;padding:10px 16px;border-radius:12px;margin:4px 0 0}
+  .msg{font-size:1rem;min-height:1.5rem;margin-top:8px}
+  .exp{font-size:.88rem;padding:8px 10px;margin-top:6px;line-height:1.4}
+  .big{font-size:2.5rem}
+  .meta-box{font-size:.84rem;padding:8px 10px;gap:6px 12px}
+  table.res,table.hist{font-size:.82rem}
+  .rev-item{padding:10px;margin:8px 0}
+  .rev-item .rq{font-size:.98rem}
+  .rev-item .ra{font-size:.88rem;gap:6px}
+  .rev-item .rexp{font-size:.85rem}
 }
 
 html{-webkit-text-size-adjust:100%}
 body{
   min-height:100vh;
   min-height:100dvh;
-  padding-top:max(12px, env(safe-area-inset-top));
-  padding-bottom:max(14px, env(safe-area-inset-bottom));
-  padding-left:max(10px, env(safe-area-inset-left));
-  padding-right:max(10px, env(safe-area-inset-right));
+  padding-top:max(8px, env(safe-area-inset-top));
+  padding-bottom:max(10px, env(safe-area-inset-bottom));
+  padding-left:max(8px, env(safe-area-inset-left));
+  padding-right:max(8px, env(safe-area-inset-right));
   -webkit-tap-highlight-color:transparent;
 }
 button,.btn,.subj-btn,.tab,summary,label{touch-action:manipulation;-webkit-user-select:none;user-select:none}
-@media (max-width:560px){
-  .card{padding:14px 12px;border-radius:18px}
-  h1{font-size:1.26rem}
-  .sub{font-size:.85rem;margin:3px 0 10px}
-  .name-row{padding:8px 10px;gap:6px}
-  .name-row input,select,.modal input[type=password],.modal input[type=text],#scratchIn{font-size:16px!important}
-  .name-row input{min-width:100%;max-width:100%}
-  .btn{font-size:.95rem;padding:9px 13px;margin:3px}
-  .btn.go{font-size:1.12rem;padding:12px 20px;width:100%}
-  .subj-btn{font-size:.98rem;padding:10px 8px}
-  .tabs{gap:6px}
-  .tab{font-size:.86rem;padding:9px 6px;min-width:96px}
-  details.cd summary{flex-wrap:wrap;padding:9px 10px;font-size:.96rem;gap:6px}
-  .ls{padding:2px 8px 8px 16px}
-  .bar-bottom{
-    gap:8px;
-    padding:10px 0 max(4px, env(safe-area-inset-bottom));
-  }
-  .q{font-size:1.24rem;margin:10px 0}
-  .big-eq{font-size:1.7rem;word-break:break-word}
-  .opt{font-size:1.18rem;padding:13px 10px}
-  .nl{overflow-x:auto;-webkit-overflow-scrolling:touch;justify-content:flex-start;padding-bottom:4px}
-  .nl span{min-width:46px;font-size:1.22rem}
-  table.pic{font-size:1.22rem;display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
-  .essay-in{width:150px;font-size:1.45rem!important}
-  .read-box{max-height:36dvh;overflow-y:auto;-webkit-overflow-scrolling:touch;font-size:1rem}
-}
+.nl,.read-box,table.pic{-webkit-overflow-scrolling:touch}
 </style>
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="manifest" href="manifest.webmanifest?v=2">
 </head>
 <body>
 <div class="card">
@@ -225,7 +290,7 @@ button,.btn,.subj-btn,.tab,summary,label{touch-action:manipulation;-webkit-user-
   <div class="top"><button class="btn sec" onclick="quit()">✖ Thoát</button><span id="qn"></span><span id="tm" class="timer"></span><span id="sc"></span></div>
   <div class="bar"><div id="pb"></div></div>
   <div class="stage">
-    <div><span class="badge" id="lesson"></span><span class="type-badge mc" id="qtype"></span><span class="lvl-badge basic" id="qlvl"></span></div>
+    <div class="badge-row"><span class="badge" id="lesson"></span><span class="type-badge mc" id="qtype"></span><span class="lvl-badge basic" id="qlvl"></span></div>
     <div class="q" id="q"></div>
     <div id="h"></div>
     <div class="opts" id="opts"></div>
@@ -504,8 +569,8 @@ const G={};
 G[1]=()=>{const k=r(0,4);
   if(k===0){let n;do{n=r(11,99)}while(n%10===Math.floor(n/10));const t=Math.floor(n/10),u=n%10;
     return Q(`Số ${n} gồm mấy chục và mấy đơn vị?`,`${t} chục ${u} đơn vị`,[`${u} chục ${t} đơn vị`,`${t+1} chục ${u} đơn vị`,`${t} chục ${u<9?u+1:u-1} đơn vị`])}
-  if(k===1){const f=four(10,99);const m=Math.max(...f);return Q('Số lớn nhất trong các số sau là:',m,f)}
-  if(k===2){const f=four(10,99);const m=Math.min(...f);return Q('Số bé nhất trong các số sau là:',m,f)}
+  if(k===1){const f=four(10,99);const m=Math.max(...f);return Q(`Số lớn nhất trong các số ${f.join(', ')} là:`,m,f,chips(f.map(String)))}
+  if(k===2){const f=four(10,99);const m=Math.min(...f);return Q(`Số bé nhất trong các số ${f.join(', ')} là:`,m,f,chips(f.map(String)))}
   if(k===3)return BANK([['Số lớn nhất có hai chữ số là:',99,[98,90,100]],['Số bé nhất có hai chữ số là:',10,[9,11,1]],['Số lớn nhất có một chữ số là:',9,[10,8,0]],['Số tròn chục lớn nhất có hai chữ số là:',90,[99,80,100]]]);
   let a=r(10,99),b=r(10,99);if(r(0,9)===0)b=a;return CMPQ(a,b);
 };
@@ -659,7 +724,8 @@ function mulTable(k){const b=r(1,10),p=k*b,t=r(0,4);
   if(t===1)return N(`${k} × ? = ${p}. Số thích hợp thay cho dấu ? là:`,b,'','',[b+1,b-1,p]);
   if(t===2){const i=r(0,1),tx=MULW(k)[i].replace('%',b);const e=k===2?(i?'👀':'🚲'):(i?'✏️':'🖐️');return N(tx,p,'',grp(b,k,e),[p+k,p-k,k+b])}
   if(t===3){const s=r(0,4)*k;const L=[k,2*k,3*k,4*k].map(x=>x);return N(`Đếm thêm ${k}: ${L.join(', ')}, ?`,5*k,'','',[5*k+1,5*k-1,4*k+k+1])}
-  return Q(`${k} × ${b} bằng tổng nào dưới đây?`,Array(b).fill(k).join(' + '),[Array(b+1).fill(k).join(' + '),Array(Math.max(b-1,1)).fill(k).join(' + ')+' + '+(k+1),Array(k).fill(b).join(' + ')].filter(x=>x!==Array(b).fill(k).join(' + ')));
+  const bb=Math.max(2,b),ansS=Array(bb).fill(k).join(' + ');
+  return Q(`${k} × ${bb} bằng tổng nào dưới đây?`,ansS,[Array(bb+1).fill(k).join(' + '),Array(bb-1).fill(k).join(' + ')+' + '+(k+1),Array(k).fill(bb).join(' + ')].filter(x=>x!==ansS));
 }
 G[37]=()=>{const k=r(0,2);
   if(k===0){const a=pick([2,3,4,5,6]),c=r(2,6);return N(`${Array(c).fill(a).join(' + ')} = ${a} × ?`,c,'','',[c+1,c-1,a])}
@@ -715,13 +781,13 @@ G[49]=()=>{const k=r(0,5);
   if(k===1){const s=r(10,90)*10;return N(`Đếm thêm 10: ${s}, ${s+10}, ${s+20}, ?`,s+30,'','',[s+40,s+300,s+31])}
   if(k===2){const n=r(1,8)*100;return N(`Số tròn trăm liền sau của ${n} là:`,n+100,'','',[n+10,n-100,n+1])}
   if(k===3){const n=r(11,98)*10;return N(`Số tròn chục liền trước của ${n} là:`,n-10,'','',[n+10,n-1,n-100])}
-  if(k===4){const f=[r(10,99)*10,r(10,99)*10+r(1,9),r(10,99)*10+r(1,9),r(10,99)*10+r(1,9)];return Q('Số nào dưới đây là số tròn chục?',f[0],f.slice(1))}
+  if(k===4){const f=[r(10,99)*10,r(10,99)*10+r(1,9),r(10,99)*10+r(1,9),r(10,99)*10+r(1,9)],sh=shuffle(f);return Q(`Trong các số ${sh.join(', ')}, số nào là số tròn chục?`,f[0],f.slice(1),chips(sh.map(String)))}
   return BANK([['Số tròn trăm lớn nhất có ba chữ số là:','900',['999','990','1 000']],['Số tròn trăm bé nhất có ba chữ số là:','100',['10','110','101']]]);
 };
 G[50]=()=>{const k=r(0,2);
   if(k===0){let a=r(1,9)*100,b=r(1,9)*100;if(r(0,7)===0)b=a;return CMPQ(a,b)}
   if(k===1){let a=r(10,99)*10,b=r(10,99)*10;if(r(0,7)===0)b=a;return CMPQ(a,b)}
-  const f=four(100,990,10);const big=r(0,1);const v=big?Math.max(...f):Math.min(...f);return Q(`Số ${big?'lớn':'bé'} nhất trong các số sau là:`,v,f);
+  const f=four(100,990,10);const big=r(0,1);const v=big?Math.max(...f):Math.min(...f);return Q(`Số ${big?'lớn':'bé'} nhất trong các số ${f.join(', ')} là:`,v,f,chips(f.map(String)));
 };
 G[51]=()=>{const k=r(0,4);let n;do{n=r(101,999)}while(n%10===0||digs(n)[0]===digs(n)[1]||digs(n)[1]===digs(n)[2]);
   const [u,t,h]=digs(n);
@@ -737,7 +803,7 @@ G[52]=()=>{let h,t,u;do{[h,t,u]=[r(1,9),r(0,9),r(0,9)]}while(h===t||t===u||h===u
   if(r(0,1))return Q(`Viết số ${n} thành tổng các trăm, chục, đơn vị:`,ans,wr);
   return N(`${ans} = ?`,n,'','',[u*100+t*10+h,h*100+u*10+t,n+10,n-10]);
 };
-G[53]=()=>{if(r(0,2)===0){const f=four(101,999);const big=r(0,1);return Q(`Số ${big?'lớn':'bé'} nhất trong các số sau là:`,big?Math.max(...f):Math.min(...f),f)}
+G[53]=()=>{if(r(0,2)===0){const f=four(101,999);const big=r(0,1);return Q(`Số ${big?'lớn':'bé'} nhất trong các số ${f.join(', ')} là:`,big?Math.max(...f):Math.min(...f),f,chips(f.map(String)))}
   let a=r(101,999),b=r(0,1)?a+r(-9,9)*10:r(101,999);if(b<100||b>999)b=r(101,999);if(r(0,9)===0)b=a;return CMPQ(a,b)};
 G[54]=mixOf([48,49,50,51,52,53]);
 
@@ -755,7 +821,7 @@ G[56]=()=>{const k=r(0,3);
   if(k===0){const a=pick(NOTES.slice(0,4)),b=pick(NOTES.slice(0,4));return N(`Mẹ có tờ ${fmt(a)} đồng và tờ ${fmt(b)} đồng. Hỏi mẹ có tất cả bao nhiêu đồng?`,a+b,'đồng',chips([`💵 ${fmt(a)} đ`,`💵 ${fmt(b)} đ`],'+'),[Math.abs(a-b),a+b+1000,a+b-1000],fmt)}
   if(k===1){const note=pick([5000,10000,20000]),price=r(1,note/1000-1)*1000;return N(`Mai mua một quyển vở giá ${fmt(price)} đồng, đưa cô bán hàng tờ ${fmt(note)} đồng. Cô trả lại Mai bao nhiêu đồng?`,note-price,'đồng',chips([`📒 giá ${fmt(price)} đ`,`💵 đưa ${fmt(note)} đ`]),[note+price,note-price+1000,note-price-1000],fmt)}
   if(k===2){const a=pick([1000,2000,5000]),n=r(2,4);return N(`Có ${n} tờ ${fmt(a)} đồng. Hỏi có tất cả bao nhiêu đồng?`,a*n,'đồng',`<div class="pv">${Array(n).fill(`<span class="chip">💵 ${fmt(a)} đ</span>`).join('')}</div>`,[a+n,a*n+a,a*(n-1)],fmt)}
-  const f=shuffle(NOTES).slice(0,4);return Q('Tờ tiền nào có mệnh giá lớn nhất?',fmt(Math.max(...f))+' đồng',f.filter(x=>x!==Math.max(...f)).map(x=>fmt(x)+' đồng'));
+  const f=shuffle(NOTES).slice(0,4);return Q(`Trong các tờ tiền ${f.map(x=>fmt(x)+' đồng').join(', ')}, tờ tiền nào có mệnh giá lớn nhất?`,fmt(Math.max(...f))+' đồng',f.filter(x=>x!==Math.max(...f)).map(x=>fmt(x)+' đồng'),chips(f.map(x=>`💵 ${fmt(x)} đ`)));
 };
 G[57]=()=>{const u=pick(['m','dm','cm']),a=r(10,40),b=r(2,9),p=pick(names),k=r(0,2);
   if(k===0)return N(`Sợi dây dài ${a+b} ${u}, ${p} cắt đi ${b} ${u}. Hỏi sợi dây còn lại dài bao nhiêu ${u}?`,a,u,chips([`🧵 dây dài ${a+b} ${u}`,`✂️ cắt đi ${b} ${u}`],'−'));
@@ -1035,7 +1101,7 @@ function varyBankQ(n,x){
   }
 
   // 7. Word problems (skip unit-conversion "Đổi", calendar "tháng/ngày", clock "giờ", money "đồng", and pictograms)
-  if(t.length>=32&&!/Đổi|tháng|thứ |giờ|phút|tuổi|đồng|chữ số|lớn nhất|bé nhất|quy luật|bằng nhau|gấp đôi|cân|mối dán|ốc sên/i.test(t+e)&&!h.includes('table')){
+  if(t.length>=32&&!/Đổi|tháng|thứ |giờ|phút|tuổi|đồng|chữ số|lớn nhất|bé nhất|quy luật|bằng nhau|gấp đôi|cân|mối dán|ốc sên|cả hai|ít nhất/i.test(t+e)&&!h.includes('table')){
     const ansM=String(x.a).match(/^(\d+)(?:\s+(.+))?$/);
     if(ansM){
       const ansUnit=ansM[2]||'';
@@ -1528,7 +1594,8 @@ if(typeof module!=='undefined')module.exports={G,CH,makeQ};
 
 const _MEM_STORE = {};
 const _IS_IOS = /iPhone|iPad|iPod/i.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-const _FS_SUPPORTED = !!(document.fullscreenEnabled || document.webkitFullscreenEnabled || document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
+const _IS_EMBED = (window.self !== window.top);
+const _FS_SUPPORTED = !_IS_EMBED && !!(document.fullscreenEnabled || document.webkitFullscreenEnabled || document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen);
 function _fsElem(){ return document.fullscreenElement || document.webkitFullscreenElement || null; }
 function askConfirm(msg, onYes, onlyNotice=false){
   const m=document.getElementById('cfmModal');
@@ -1598,7 +1665,7 @@ document.addEventListener('visibilitychange',()=>{
   if(inExam&&isGuardOn()&&document.hidden)recordLeave('Con vừa chuyển sang cửa sổ khác! Đã ghi nhận vào lịch sử báo phụ huynh.<br>Hãy bấm nút bên dưới để quay lại làm bài tiếp nhé!');
 });
 window.addEventListener('blur',()=>{
-  if(!_IS_IOS&&inExam&&isGuardOn()&&$('pModal').classList.contains('hide'))recordLeave('Con vừa rời khỏi màn hình làm bài! Đã ghi nhận vào lịch sử báo phụ huynh.<br>Hãy bấm nút bên dưới để tiếp tục làm bài nhé!');
+  if(!_IS_IOS&&!_IS_EMBED&&inExam&&isGuardOn()&&$('pModal').classList.contains('hide'))recordLeave('Con vừa rời khỏi màn hình làm bài! Đã ghi nhận vào lịch sử báo phụ huynh.<br>Hãy bấm nút bên dưới để tiếp tục làm bài nhé!');
 });
 document.addEventListener('contextmenu',e=>{if(inExam&&isGuardOn())e.preventDefault()},true);
 function lockEscKey(){try{if(navigator.keyboard&&navigator.keyboard.lock)navigator.keyboard.lock(['Escape','F11']).catch(()=>{})}catch{}}
@@ -1609,7 +1676,7 @@ function enterExamFullscreen(){
   try{
     const el=document.documentElement;
     const req=el.requestFullscreen||el.webkitRequestFullscreen;
-    if(req){
+    if(req&&!_IS_EMBED){
       const p=req.call(el,{navigationUI:'hide'});
       if(p&&p.then)p.then(()=>lockEscKey()).catch(()=>{});
       else lockEscKey();
@@ -1804,6 +1871,15 @@ function parseNumAns(a){
   if(!/^\d+$/.test(num))return null;
   return {num,unit:(m[2]||'').trim()};
 }
+function canEssay(q){
+  if(!q.parsed&&!q.tv)return false;
+  const t=String(q.t||''),h=String(q.h||'');
+  const allShown=(q.o||[]).length>0&&(q.o||[]).every(opt=>t.includes(opt)||h.includes(opt));
+  if(/nào (?:dưới đây|sau đây)|có thể là|không thể|không có trên|phù hợp nhất/i.test(t)&&!allShown)return false;
+  if(/trong các .*?(?:sau|dưới đây)/i.test(t)&&!allShown)return false;
+  if(q.tv&&/cùng nghĩa|trái nghĩa|trái ngược|chỉ người làm công việc/i.test(t)&&!allShown)return false;
+  return true;
+}
 function startQuiz(){
   const ls=[...sel];if(!ls.length)return;
   const nm=($('uname').value||'').trim();lsSet('toan2_name',nm);
@@ -1833,10 +1909,10 @@ function startQuiz(){
     q.essay=false;
     qs.push(q);
   }
-  // Phân bổ câu tự luận xen kẽ các câu trắc nghiệm (Toán điền số/đơn vị, Tiếng Việt điền từ/chữ/dấu câu ngắn)
+  // Phân bổ câu tự luận xen kẽ các câu trắc nghiệm (chỉ áp dụng cho câu hỏi độc lập không phụ thuộc 4 đáp án lựa chọn)
   let elig=0;
   qs.forEach(q=>{
-    if(!q.parsed&&!q.tv)return;
+    if(!canEssay(q))return;
     if(mode==='essay')q.essay=true;
     else if(mode==='mix'){
       if(elig%3===1||(total<=5&&elig===3))q.essay=true;
@@ -1858,7 +1934,7 @@ function nextQ(){
   $('pb').style.width=(qi/qs.length*100)+'%';
   $('lesson').textContent=lessonLabel(q.n,q.b);
   const qt=$('qtype');
-  if(q.essay){qt.textContent='✏️ Tự luận (Điền đáp án)';qt.className='type-badge es'}
+  if(q.essay){qt.textContent='✏️ Tự luận';qt.className='type-badge es'}
   else{qt.textContent='🔘 Trắc nghiệm';qt.className='type-badge mc'}
   const ql=$('qlvl');
   if(ql){
@@ -1880,9 +1956,11 @@ function nextQ(){
     setTimeout(()=>inp.focus(),50);
   } else {
     $('essayBox').classList.add('hide');$('opts').classList.remove('hide');
-    const long=q.o.some(x=>x.length>16);
-    $('opts').className='opts'+(long?' one':'');$('opts').innerHTML='';
-    q.o.forEach(v=>{const b=document.createElement('button');b.className='btn opt';b.dataset.v=v;b.innerHTML=art(v);b.onclick=()=>choose(b,v);$('opts').appendChild(b)});
+    const long=q.o.some(x=>String(x).length>16);
+    const shortOpts=!long&&q.o.every(x=>String(x).length<=13);
+    $('opts').className='opts'+(long?' one':(shortOpts?' short-opts':''));$('opts').innerHTML='';
+    const letters=['A','B','C','D'];
+    q.o.forEach((v,idx)=>{const b=document.createElement('button');b.className='btn opt';b.dataset.v=v;b.innerHTML=(idx<4?`<span class="opt-k">${letters[idx]}</span>`:'')+`<span class="opt-v">${art(v)}</span>`;b.onclick=()=>choose(b,v);$('opts').appendChild(b)});
   }
   window.scrollTo(0,0);
 }
@@ -2020,7 +2098,16 @@ updateParentBtn();
 pingNativeGuard();
 render();
 
+// SYNC_V2_MARKER
 </script>
-<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}))}</script>
+<script>
+if('serviceWorker' in navigator){
+  let refreshing=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!refreshing&&!inExam){refreshing=true;window.location.reload()}});
+  window.addEventListener('load',()=>{
+    navigator.serviceWorker.register('./sw.js?v=2').then(reg=>reg.update()).catch(()=>{});
+  });
+}
+</script>
 </body>
 </html>
