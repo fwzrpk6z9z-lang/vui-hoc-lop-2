@@ -281,7 +281,7 @@ body{
 button,.btn,.subj-btn,.tab,summary,label{touch-action:manipulation;-webkit-user-select:none;user-select:none}
 .nl,.read-box,#h{-webkit-overflow-scrolling:touch}
 </style>
-<link rel="manifest" href="manifest.webmanifest?v=4">
+<link rel="manifest" href="manifest.webmanifest?v=5">
 </head>
 <body>
 <div class="card">
@@ -14530,6 +14530,22 @@ function pair(op,carry,c){
   }
   return[a,b];
 }
+/* Kiến tạo O(1) chuỗi 2 phép tính cộng/trừ liên tiếp (a ± b ± c = ans), ngẫu nhiên đều cả 4 cặp dấu (+,+), (+,−), (−,+), (−,−) trong trần [minVal..lim] */
+function pickChain3(lim,minVal=2,step=1){
+  const U=Math.floor(lim/step),m=Math.max(1,Math.min(Math.floor(minVal/step),Math.floor((U-3)/3)));
+  const op1=pick(['+','−']),op2=pick(['+','−']);
+  let aU,bU,cU,midU,ansU;
+  if(op1==='+'&&op2==='+'){
+    ansU=r(3*m+2,U);aU=r(m,ansU-2*m-1);midU=r(aU+m,ansU-m);bU=midU-aU;cU=ansU-midU;
+  }else if(op1==='+'&&op2==='−'){
+    midU=r(2*m+1,U);aU=r(m,midU-m);bU=midU-aU;cU=r(m,midU-m);ansU=midU-cU;
+  }else if(op1==='−'&&op2==='+'){
+    aU=r(2*m+1,U-1);midU=r(m,aU-m);bU=aU-midU;ansU=r(midU+m,U);cU=ansU-midU;
+  }else{
+    aU=r(3*m+2,U);midU=r(2*m+1,aU-m);bU=aU-midU;ansU=r(m,midU-m);cU=midU-ansU;
+  }
+  return {a:aU*step,b:bU*step,c:cU*step,mid:midU*step,ans:ansU*step,op1,op2};
+}
 function arithQ(op,carry,c,words=true){
   const [a,b]=pair(op,carry,c);const ans=op==='+'?a+b:a-b;
   const big=Math.max(a,b)>=100;
@@ -14963,23 +14979,14 @@ function varyBankQ(n,x){
     return {t:nt,h:'',a:`${ans}${uS}`,o:bankOpts(ans,u,lim,false),e:`${a} ${op==='+'?'+':'−'} ${b} = ${ans}${u?' ('+u+')':''}`,b:x.b,n};
   }
 
-  // 2. 3-term chain arithmetic: "28 + 17 − 15 = ?" or "24 kg + 19 kg − 15 kg = ? kg"
+  // 2. 3-term chain arithmetic: "28 ± 17 ± 15 = ?" or "24 kg ± 19 kg ± 15 kg = ? kg" (ngẫu nhiên cả cộng và trừ)
   m=t.match(new RegExp(`^(?:Tính(?: giá trị biểu thức)?:\\s*)?(\\d+)(?:\\s*(${unitPat}))?\\s*([+\\-–−])\\s*(\\d+)(?:\\s*${unitPat})?\\s*([+\\-–−])\\s*(\\d+)(?:\\s*${unitPat})?\\s*=\\s*\\?(?:\\s*(${unitPat}))?$`));
   if(m){
-    const A=+m[1],B=+m[4],C=+m[6],op1=m[3]==='+'?'+':'-',op2=m[5]==='+'?'+':'-',u=m[2]||m[7]||'';
-    const big=A>=100;
-    let a=A,b=B,c=C;
-    for(let k=0;k<80;k++){
-      const na=big?r(120,650):r(15,85), nb=big?r(100,400):r(11,45), nc=big?r(50,350):r(11,45);
-      const mid=op1==='+'?na+nb:na-nb;
-      if(mid<10||mid>lim)continue;
-      const res=op2==='+'?mid+nc:mid-nc;
-      if(res<5||res>lim)continue;
-      a=na;b=nb;c=nc;break;
-    }
-    const mid=op1==='+'?a+b:a-b, ans=op2==='+'?mid+c:mid-c, uS=u?' '+u:'';
-    const nt=`${a}${uS} ${op1==='+'?'+':'−'} ${b}${uS} ${op2==='+'?'+':'−'} ${c}${uS} = ?${uS}`;
-    return {t:nt,h:'',a:`${ans}${uS}`,o:bankOpts(ans,u,lim,false),e:`${a} ${op1==='+'?'+':'−'} ${b} = ${mid}; ${mid} ${op2==='+'?'+':'−'} ${c} = ${ans}${u?' ('+u+')':''}`,b:x.b,n};
+    const A=+m[1],u=m[2]||m[7]||'',big=A>=100;
+    const ch=pickChain3(big?Math.min(lim,999):lim,big?55:(lim<=20?2:9),1);
+    const uS=u?' '+u:'';
+    const nt=`${ch.a}${uS} ${ch.op1} ${ch.b}${uS} ${ch.op2} ${ch.c}${uS} = ?${uS}`;
+    return {t:nt,h:'',a:`${ch.ans}${uS}`,o:bankOpts(ch.ans,u,lim,false),e:`${ch.a} ${ch.op1} ${ch.b} = ${ch.mid}; ${ch.mid} ${ch.op2} ${ch.c} = ${ch.ans}${u?' ('+u+')':''}`,b:x.b,n};
   }
 
   // 3. Missing number □ / ? equations (add/sub)
@@ -15025,15 +15032,16 @@ function varyBankQ(n,x){
   }
   m=t.match(/^([25])\s*×\s*(\d+)\s*([+\-–−])\s*(\d+)\s*=\s*\?$/);
   if(m){
-    const k=+m[1],op=m[3]==='+'?'+':'-',b=r(3,10),p=k*b;
-    const c=op==='+'?r(10,Math.max(12,lim-p)):r(5,Math.max(6,p-4));
+    const k=+m[1],b=r(3,10),p=k*b;
+    const op=(p>=10&&p<=lim-6)?pick(['+','-']):(p<10?'+':'-');
+    const c=op==='+'?r(4,Math.min(35,lim-p)):r(3,p-2);
     const ans=op==='+'?p+c:p-c;
     return {t:`${k} × ${b} ${op==='+'?'+':'−'} ${c} = ?`,h:'',a:String(ans),o:bankOpts(ans,'',lim,false),e:`${k} × ${b} = ${p}; ${p} ${op==='+'?'+':'−'} ${c} = ${ans}`,b:x.b,n};
   }
   m=t.match(/^(\d+)\s*:\s*([25])\s*([+\-–−])\s*(\d+)\s*=\s*\?$/);
   if(m){
-    const k=+m[2],op=m[3]==='+'?'+':'-',q=r(2,10),p=k*q;
-    const c=op==='+'?r(10,Math.max(12,lim-q)):r(1,Math.max(1,q-1));
+    const k=+m[2],q=r(3,10),p=k*q,op=pick(['+','-']);
+    const c=op==='+'?r(4,Math.min(35,lim-q)):r(1,q-1);
     const ans=op==='+'?q+c:q-c;
     return {t:`${p} : ${k} ${op==='+'?'+':'−'} ${c} = ?`,h:'',a:String(ans),o:bankOpts(ans,'',lim,false),e:`${p} : ${k} = ${q}; ${q} ${op==='+'?'+':'−'} ${c} = ${ans}`,b:x.b,n};
   }
@@ -15163,7 +15171,7 @@ function varyBankQ(n,x){
             const nb=Math.max(big?25:4,e1.b+r(-Math.floor(dSpan/2),Math.floor(dSpan/2)));
             const nm=e1.op==='+'?na+nb:na-nb;
             const nc=na+nm;
-            if(na===nb||nm<3||nm>lim||nc>lim)continue;
+            if(na===nb||na>lim||nb>lim||nm<3||nm>lim||nc>lim)continue;
             const nt=repNums(t,[[e1.a,na],[e1.b,nb]]);
             const ne=`Bước 1: ${na} ${e1.op} ${nb} = ${nm}. Bước 2: ${na} + ${nm} = ${nc}${ansUnit?' ('+ansUnit+')':''}.`;
             return {t:nt,h,a:`${nc}${ansUnit?' '+ansUnit:''}`,o:bankOpts(nc,ansUnit,lim,false),e:ne,b:x.b,n};
@@ -15176,7 +15184,7 @@ function varyBankQ(n,x){
             const na=Math.max(big?120:15,e1.a+r(-dSpan,dSpan));
             const nb=Math.max(big?25:4,e1.b+r(-Math.floor(dSpan/2),Math.floor(dSpan/2)));
             const nd=Math.max(big?25:4,e2.b+r(-Math.floor(dSpan/2),Math.floor(dSpan/2)));
-            if(new Set([na,nb,nd]).size<3)continue;
+            if(new Set([na,nb,nd]).size<3||na>lim||nb>lim||nd>lim)continue;
             const nm=e1.op==='+'?na+nb:na-nb;
             if(nm<4||nm>lim)continue;
             const nc=e2.op==='+'?nm+nd:nm-nd;
@@ -15213,12 +15221,15 @@ function makeAdvQ(n){
   // Chủ đề 2: phạm vi 20 (Bài 7-14)
   if(n>=7&&n<=14){
     const k=r(0,2);
-    if(k===0){const a=r(6,9),b=r(11-a,9),c=r(2,a+b-3);const ans=a+b-c;
-      return {t:`${a} + ${b} − ${c} = ?`,h:'',a:String(ans),o:bankOpts(ans,'',20,false),e:`${a} + ${b} = ${a+b}; ${a+b} − ${c} = ${ans}`,n,lvl:'adv'}}
+    if(k===0){const ch=pickChain3(20,2,1);
+      return {t:`${ch.a} ${ch.op1} ${ch.b} ${ch.op2} ${ch.c} = ?`,h:'',a:String(ch.ans),o:bankOpts(ch.ans,'',20,false),e:`${ch.a} ${ch.op1} ${ch.b} = ${ch.mid}; ${ch.mid} ${ch.op2} ${ch.c} = ${ch.ans}`,n,lvl:'adv'}}
     if(k===1){const a=r(5,9),b=r(11-a,9),s=a+b,c=r(3,s-3),ans=s-c;
       return {t:`□ + ${c} = ${a} + ${b}. Số thích hợp điền vào □ là:`,h:'',a:String(ans),o:bankOpts(ans,'',20,false),e:`${a} + ${b} = ${s}; ${s} − ${c} = ${ans}`,n,lvl:'adv'}}
-    const p=pick(names),th=pick(things),a=r(6,9),b=r(3,Math.min(8,20-a)),c=r(2,a+b-3),ans=a+b-c;
-    return {t:`${p} có ${a} ${th}, được tặng thêm ${b} ${th}, sau đó cho bạn ${c} ${th}. Hỏi ${p} còn lại bao nhiêu ${th}?`,h:`<div class="emo">${THI[th]}</div>`,a:String(ans),o:bankOpts(ans,'',20,false),e:`Bước 1: ${a} + ${b} = ${a+b}. Bước 2: ${a+b} − ${c} = ${ans}`,n,lvl:'adv'};
+    const p=pick(names),th=pick(things),ch=pickChain3(20,2,1);
+    const s1=ch.op1==='+'?`được tặng thêm ${ch.b} ${th}`:`cho bạn ${ch.b} ${th}`;
+    const s2=ch.op2==='+'?`sau đó lại được mẹ cho thêm ${ch.c} ${th}`:`sau đó cho em ${ch.c} ${th}`;
+    const ask=ch.op2==='+'?`có tất cả bao nhiêu ${th}`:`còn lại bao nhiêu ${th}`;
+    return {t:`${p} có ${ch.a} ${th}, ${s1}, ${s2}. Hỏi ${p} ${ask}?`,h:`<div class="emo">${THI[th]}</div>`,a:String(ch.ans),o:bankOpts(ch.ans,'',20,false),e:`Bước 1: ${ch.a} ${ch.op1} ${ch.b} = ${ch.mid}. Bước 2: ${ch.mid} ${ch.op2} ${ch.c} = ${ch.ans}.`,n,lvl:'adv'};
   }
   // Chủ đề 3: Khối lượng, dung tích (Bài 15-18)
   if(n>=15&&n<=18){
@@ -15288,8 +15299,11 @@ function makeAdvQ(n){
       const p1=r(2,6)*1000, p2=r(2,6)*1000, note=20000, ch=note-(p1+p2);
       return {t:`Mai mua 1 quyển vở giá ${fmt(p1)} đồng và 1 cái bút giá ${fmt(p2)} đồng, đưa cô bán hàng tờ 20 000 đồng. Cô trả lại Mai bao nhiêu đồng?`,h:'<div class="emo">📒✏️💵</div>',a:`${fmt(ch)} đồng`,o:bankOpts(ch,'đồng',20000,true),e:`Tổng tiền hàng: ${fmt(p1)} + ${fmt(p2)} = ${fmt(p1+p2)} đ. Trả lại: 20 000 − ${fmt(p1+p2)} = ${fmt(ch)} (đồng).`,n,lvl:'adv'};
     }
-    const dm=r(4,9), c1=r(12,25), c2=r(10,20), ans=dm*10-c1-c2;
-    return {t:`Sợi dây dài ${dm} dm. Người ta cắt đi ${c1} cm rồi cắt tiếp ${c2} cm. Hỏi sợi dây còn lại dài bao nhiêu xăng-ti-mét?`,h:'<div class="emo">🧵✂️</div>',a:`${ans} cm`,o:bankOpts(ans,'cm',100,false),e:`Đổi ${dm} dm = ${dm*10} cm. Đã cắt: ${c1} + ${c2} = ${c1+c2} cm. Còn lại: ${dm*10} − ${c1+c2} = ${ans} (cm).`,n,lvl:'adv'};
+    const dm=r(4,7),start=dm*10,op1=pick(['+','−']),op2=pick(['+','−']);
+    const c1=op1==='+'?r(8,20):r(8,22),mid=op1==='+'?start+c1:start-c1;
+    const c2=op2==='+'?r(6,Math.min(20,98-mid)):r(6,Math.min(20,mid-8)),ans=op2==='+'?mid+c2:mid-c2;
+    const s1=op1==='+'?`nối thêm ${c1} cm`:`cắt đi ${c1} cm`,s2=op2==='+'?`rồi nối thêm ${c2} cm nữa`:`rồi cắt tiếp ${c2} cm`;
+    return {t:`Sợi dây ban đầu dài ${dm} dm. Người ta ${s1} ${s2}. Hỏi lúc này sợi dây dài bao nhiêu xăng-ti-mét?`,h:'<div class="emo">🧵✂️</div>',a:`${ans} cm`,o:bankOpts(ans,'cm',100,false),e:`Đổi ${dm} dm = ${start} cm. Bước 1: ${start} ${op1} ${c1} = ${mid} cm. Bước 2: ${mid} ${op2} ${c2} = ${ans} (cm).`,n,lvl:'adv'};
   }
   // Chủ đề 13: Thống kê, xác suất (Bài 64-67, 74)
   if((n>=64&&n<=67)||n===74){
@@ -15305,8 +15319,10 @@ function makeAdvQ(n){
     return {t:`Bao gạo tẻ nặng ${a} kg, bao gạo nếp nhẹ hơn bao gạo tẻ ${b} kg. Hỏi cả hai bao gạo nặng bao nhiêu ki-lô-gam?`,h:'<div class="emo">🌾</div>',a:`${tot} kg`,o:bankOpts(tot,'kg',100,false),e:`Bao nếp: ${a} − ${b} = ${m} kg. Cả hai bao: ${a} + ${m} = ${tot} (kg).`,n,lvl:'adv'};
   }
   if(k===1){
-    const res=r(30,65),add=r(12,25),sub=r(8,20),ans=res+sub-add;
-    return {t:`Tìm một số biết rằng lấy số đó cộng với ${add} rồi trừ đi ${sub} thì được kết quả là ${res}:`,h:'',a:String(ans),o:bankOpts(ans,'',100,false),e:`Giải ngược: ${res} + ${sub} = ${res+sub}; ${res+sub} − ${add} = ${ans}.`,n,lvl:'adv'};
+    const ch=pickChain3(99,8,1);
+    const w1=ch.op1==='+'?`cộng với ${ch.b}`:`trừ đi ${ch.b}`,w2=ch.op2==='+'?`rồi cộng thêm ${ch.c}`:`rồi trừ đi ${ch.c}`;
+    const inv2=ch.op2==='+'?'−':'+',inv1=ch.op1==='+'?'−':'+';
+    return {t:`Tìm một số biết rằng lấy số đó ${w1} ${w2} thì được kết quả là ${ch.ans}:`,h:'',a:String(ch.a),o:bankOpts(ch.a,'',100,false),e:`Giải ngược: ${ch.ans} ${inv2} ${ch.c} = ${ch.mid}; ${ch.mid} ${inv1} ${ch.b} = ${ch.a}.`,n,lvl:'adv'};
   }
   const a=r(18,38),b=r(15,35),s=a+b,c=r(12,s-12),ans=s-c;
   return {t:`□ + ${c} = ${a} + ${b}. Số thích hợp điền vào ô trống □ là:`,h:'',a:String(ans),o:bankOpts(ans,'',100,false),e:`${a} + ${b} = ${s}; ${s} − ${c} = ${ans}.`,n,lvl:'adv'};
@@ -15352,19 +15368,24 @@ function makeExtraBasicQ(n){
         :{t:`Điền số thích hợp: ${v} = ? + ${u}`,h:'',a:String(t*10),o:bankOpts(t*10,'',100,false),e:`${v} gồm ${t} chục (${t*10}) và ${u} đơn vị → ${v} = ${t*10} + ${u}.`,n,lvl:'basic'}}
     if(k===1){const a=r(5,30),d=r(4,15),b=a+d;
       return {t:`Trên tia số, điểm A ở vạch số ${a}, điểm B ở vạch số ${b}. Khoảng cách từ A đến B là mấy đơn vị?`,h:'',a:`${d} đơn vị`,o:bankOpts(d,'đơn vị',30,false),e:`Khoảng cách từ ${a} đến ${b} là: ${b} − ${a} = ${d} (đơn vị).`,n,lvl:'basic'}}
-    if(k===2){const s=r(20,50),d1=r(1,4)*10,d2=r(1,2)*10,mid=s+d1,ans=mid-d2;
-      return {t:'Tính theo sơ đồ mũi tên dưới đây. Số điền vào ô cuối cùng là:',h:arrowChain(s,`+ ${d1}`,`− ${d2}`),a:String(ans),o:bankOpts(ans,'',100,false),e:`${s} + ${d1} = ${mid}; ${mid} − ${d2} = ${ans}.`,n,lvl:'basic'}}
+    if(k===2){const ch=pickChain3(90,10,10);
+      return {t:'Tính theo sơ đồ mũi tên dưới đây. Số điền vào ô cuối cùng là:',h:arrowChain(ch.a,`${ch.op1} ${ch.b}`,`${ch.op2} ${ch.c}`),a:String(ch.ans),o:bankOpts(ch.ans,'',100,false),e:`${ch.a} ${ch.op1} ${ch.b} = ${ch.mid}; ${ch.mid} ${ch.op2} ${ch.c} = ${ch.ans}.`,n,lvl:'basic'}}
     const a=r(15,50),b=r(10,35),ok=r(0,1)===1,shown=ok?a+b:a+b+pick([-10,10,1]);
     return tfQ(`${a} + ${b} = ${shown}`,ok,`${a} + ${b} = ${a+b}${ok?' (Đúng)':' ≠ '+shown+' (Sai)'}`,n,'basic');
   }
-  // Chủ đề 2 (Bài 7-14): Tách qua 10, Đúng/Sai, Tách thành 2 nhóm, Cộng 3 số hạng, Đếm bảng phép tính đúng (≤ 20)
+  // Chủ đề 2 (Bài 7-14): Tách qua 10, Đúng/Sai, Tách thành 2 nhóm, Cộng/trừ 2 phép tính liên tiếp, Đếm bảng phép tính đúng (≤ 20)
   if(n>=7&&n<=14){
     const k=r(0,4);
     if(k===0){const a=r(7,9),need=10-a,b=r(need+1,9),rem=b-need;
       return {t:`Tính nhẩm tách số qua 10: ${a} + ${b} = ${a} + ${need} + ? = ${a+b}`,h:'',a:String(rem),o:bankOpts(rem,'',20,false),e:`Tách ${b} = ${need} + ${rem} để ${a} + ${need} = 10, rồi 10 + ${rem} = ${a+b}.`,n,lvl:'basic'}}
     if(k===1){const p=pick(names),th=pick(things),tot=r(11,18),g1=r(3,9),g2=tot-g1;
       return {t:`${p} muốn tách ${tot} ${th} thành 2 nhóm. Nếu nhóm thứ nhất có ${g1} ${th.split(' ')[0]} thì nhóm thứ hai có mấy ${th.split(' ')[0]}?`,h:`<div class="emo">${THI[th]}</div>`,a:`${g2} ${th.split(' ')[0]}`,o:bankOpts(g2,th.split(' ')[0],20,false),e:`Nhóm thứ hai có: ${tot} − ${g1} = ${g2} (${th.split(' ')[0]}).`,n,lvl:'basic'}}
-    if(k===2){const ps=shuffle(names).slice(0,3),th=pick(things),a=r(2,6),b=r(2,6),c=r(2,Math.min(7,20-a-b)),ans=a+b+c;
+    if(k===2){
+      if(r(0,1)){
+        const ch=pickChain3(20,2,1);
+        return {t:'Tính theo sơ đồ mũi tên dưới đây. Số điền vào ô cuối cùng là:',h:arrowChain(ch.a,`${ch.op1} ${ch.b}`,`${ch.op2} ${ch.c}`),a:String(ch.ans),o:bankOpts(ch.ans,'',20,false),e:`${ch.a} ${ch.op1} ${ch.b} = ${ch.mid}; ${ch.mid} ${ch.op2} ${ch.c} = ${ch.ans}.`,n,lvl:'basic'};
+      }
+      const ps=shuffle(names).slice(0,3),th=pick(things),a=r(2,6),b=r(2,6),c=r(2,Math.min(7,20-a-b)),ans=a+b+c;
       return {t:`${ps[0]} làm được ${a} ${th}, ${ps[1]} làm được ${b} ${th} và ${ps[2]} làm được ${c} ${th}. Hỏi cả ba bạn làm được tất cả bao nhiêu ${th}?`,h:`<div class="emo">${THI[th]}</div>`,a:`${ans} ${th.split(' ')[0]}`,o:bankOpts(ans,th.split(' ')[0],20,false),e:`Cả ba bạn làm được: ${a} + ${b} + ${c} = ${ans} (${th.split(' ')[0]}).`,n,lvl:'basic'}}
     if(k===3){const okCnt=r(1,3),flags=shuffle([0,1,2,3].map(i=>i<okCnt));
       const chips=[],exps=[];
@@ -15376,11 +15397,11 @@ function makeExtraBasicQ(n){
     const a=r(11,18),b=r(a-9,9),ok=r(0,1)===1,shown=ok?a-b:Math.min(20,Math.max(1,a-b+pick([-1,1,2])));
     return tfQ(`${a} − ${b} = ${shown}`,ok,`${a} − ${b} = ${a-b}${ok?' (Đúng)':' ≠ '+shown+' (Sai)'}`,n,'basic');
   }
-  // Chủ đề 4 (Bài 19-24): Đúng/Sai, Sơ đồ mũi tên, Chọn phép tính lớn/bé nhất, Đếm bảng đúng (≤ 100)
+  // Chủ đề 4 (Bài 19-24): Đúng/Sai, Sơ đồ mũi tên ngẫu nhiên +/−, Chọn phép tính lớn/bé nhất, Đếm bảng đúng (≤ 100)
   if(n>=19&&n<=24){
     const k=r(0,3);
-    if(k===0){const s=r(35,85),d1=r(6,18),d2=r(6,18),mid=s-d1,ans=mid-d2;
-      return {t:'Tính theo sơ đồ mũi tên dưới đây. Số thích hợp điền vào ô cuối cùng là:',h:arrowChain(s,`− ${d1}`,`− ${d2}`),a:String(ans),o:bankOpts(ans,'',100,false),e:`${s} − ${d1} = ${mid}; ${mid} − ${d2} = ${ans}.`,n,lvl:'basic'}}
+    if(k===0){const ch=pickChain3(99,8,1);
+      return {t:'Tính theo sơ đồ mũi tên dưới đây. Số thích hợp điền vào ô cuối cùng là:',h:arrowChain(ch.a,`${ch.op1} ${ch.b}`,`${ch.op2} ${ch.c}`),a:String(ch.ans),o:bankOpts(ch.ans,'',100,false),e:`${ch.a} ${ch.op1} ${ch.b} = ${ch.mid}; ${ch.mid} ${ch.op2} ${ch.c} = ${ch.ans}.`,n,lvl:'basic'}}
     if(k===1){const items=[],used=new Set();
       while(items.length<4){const a=r(30,92),b=r(4,28),v=a-b;if(v>=10&&!used.has(v)){used.add(v);items.push({s:`${a} − ${b}`,v})}}
       const big=r(0,1)===1,best=items.reduce((x,y)=>(big?y.v>x.v:y.v<x.v)?y:x);
@@ -15460,8 +15481,8 @@ function makeExtraBasicQ(n){
       while(items.length<4){const a=r(320,960),b=r(105,280),v=a-b;if(!used.has(v)){used.add(v);items.push({s:`${a} − ${b}`,v})}}
       const big=r(0,1)===1,best=items.reduce((x,y)=>(big?y.v>x.v:y.v<x.v)?y:x);
       return {t:`Phép tính nào dưới đây có kết quả ${big?'LỚN NHẤT':'BÉ NHẤT'}?`,h:'',a:best.s,o:shuffle(items.map(x=>x.s)),e:items.map(x=>`${x.s} = ${x.v}`).join('; ')+` → ${best.s} (${best.v}).`,n,lvl:'basic'}}
-    if(k===2){const s=r(15,45)*10,d1=r(10,30)*10,d2=r(5,20)*10,mid=s+d1,ans=mid-d2;
-      return {t:'Tính theo sơ đồ mũi tên dưới đây. Số điền vào ô cuối cùng là:',h:arrowChain(s,`+ ${d1}`,`− ${d2}`),a:String(ans),o:bankOpts(ans,'',1000,false),e:`${s} + ${d1} = ${mid}; ${mid} − ${d2} = ${ans}.`,n,lvl:'basic'}}
+    if(k===2){const ch=pickChain3(990,50,10);
+      return {t:'Tính theo sơ đồ mũi tên dưới đây. Số điền vào ô cuối cùng là:',h:arrowChain(ch.a,`${ch.op1} ${ch.b}`,`${ch.op2} ${ch.c}`),a:String(ch.ans),o:bankOpts(ch.ans,'',1000,false),e:`${ch.a} ${ch.op1} ${ch.b} = ${ch.mid}; ${ch.mid} ${ch.op2} ${ch.c} = ${ch.ans}.`,n,lvl:'basic'}}
     const h=r(2,8)*100,t=r(1,8)*10,u=r(1,9),v=h+t+u,ok=r(0,1)===1,shown=ok?v:h+u*10+t;
     return tfQ(`${h} + ${t} + ${u} = ${shown}`,ok,`${h} + ${t} + ${u} = ${v}${ok?' (Đúng)':' ≠ '+shown+' (Sai)'}`,n,'basic');
   }
@@ -15509,10 +15530,12 @@ function makeExtraAdvQ(n){
     }
     if(k===1){
       const a=r(2,9),mul=pick([2,5]),p=a*mul;
-      if(p>=15){const d=r(3,Math.min(15,p-2)),ans=p-d;
+      if(p>=15&&r(0,1)){const d=r(3,Math.min(15,p-2)),ans=p-d;
         return {t:'Tính theo sơ đồ mũi tên dưới đây. Số thích hợp điền vào ô cuối cùng là:',h:arrowChain(a,`× ${mul}`,`− ${d}`),a:String(ans),o:bankOpts(ans,'',50,false),e:`${a} × ${mul} = ${p}; ${p} − ${d} = ${ans}.`,n,lvl:'adv'}}
-      const d=r(3,Math.min(15,50-p)),ans=p+d;
-      return {t:'Tính theo sơ đồ mũi tên dưới đây. Số thích hợp điền vào ô cuối cùng là:',h:arrowChain(a,`× ${mul}`,`+ ${d}`),a:String(ans),o:bankOpts(ans,'',50,false),e:`${a} × ${mul} = ${p}; ${p} + ${d} = ${ans}.`,n,lvl:'adv'};
+      if(p<=45){const d=r(3,Math.min(15,50-p)),ans=p+d;
+        return {t:'Tính theo sơ đồ mũi tên dưới đây. Số thích hợp điền vào ô cuối cùng là:',h:arrowChain(a,`× ${mul}`,`+ ${d}`),a:String(ans),o:bankOpts(ans,'',50,false),e:`${a} × ${mul} = ${p}; ${p} + ${d} = ${ans}.`,n,lvl:'adv'}}
+      const d=r(3,Math.min(15,p-2)),ans=p-d;
+      return {t:'Tính theo sơ đồ mũi tên dưới đây. Số thích hợp điền vào ô cuối cùng là:',h:arrowChain(a,`× ${mul}`,`− ${d}`),a:String(ans),o:bankOpts(ans,'',50,false),e:`${a} × ${mul} = ${p}; ${p} − ${d} = ${ans}.`,n,lvl:'adv'};
     }
     if(k===2){
       const mul=pick([2,5]),b=r(3,9),ans=mul*b;
@@ -15521,14 +15544,42 @@ function makeExtraAdvQ(n){
     const trees=r(4,9),dist=pick([2,5]),ans=(trees-1)*dist;
     return {t:`Trên một đoạn đường thẳng, người ta trồng ${trees} cái cây cách đều nhau ${dist} m. Hỏi cây đầu cách cây cuối bao nhiêu mét?`,h:'',a:`${ans} m`,o:bankOpts(ans,'m',50,false),e:`Số khoảng cách = ${trees} − 1 = ${trees-1}. Khoảng cách = ${trees-1} × ${dist} = ${ans} (m).`,n,lvl:'adv'};
   }
-  // Chủ đề 1, 4, 7, 14: Bài toán tính tuổi & Suy luận ngược cho một nửa
+  // Chủ đề 1, 4, 7, 14: Bài toán tính tuổi (trước/sau), Suy luận ngược một nửa (cho tiếp/được thêm) & Bài toán 2 phép tính cộng/trừ liên tiếp ngẫu nhiên
   if((n>=1&&n<=6)||(n>=19&&n<=24)||n===33||n===36||n===69){
-    if(r(0,1)){
-      const mom=r(30,42),kid=r(6,10),yrs=r(2,5),ans=(mom+kid)-yrs*2;
-      return {t:`Hiện nay mẹ ${mom} tuổi, con ${kid} tuổi. Hỏi trước đây ${yrs} năm, tổng số tuổi của hai mẹ con là bao nhiêu tuổi?`,h:'',a:`${ans} tuổi`,o:bankOpts(ans,'tuổi',100,false),e:`Tổng hiện nay: ${mom} + ${kid} = ${mom+kid}. Trước ${yrs} năm mỗi người ít hơn ${yrs} tuổi: ${mom+kid} − ${yrs*2} = ${ans} (tuổi).`,n,lvl:'adv'};
+    const k=r(0,2);
+    if(k===0){
+      const mom=r(28,40),kid=r(6,10),yrs=r(2,5),future=r(0,1)===1;
+      const ans=future?(mom+kid)+yrs*2:(mom+kid)-yrs*2;
+      return future
+        ?{t:`Hiện nay mẹ ${mom} tuổi, con ${kid} tuổi. Hỏi ${yrs} năm nữa, tổng số tuổi của hai mẹ con là bao nhiêu tuổi?`,h:'',a:`${ans} tuổi`,o:bankOpts(ans,'tuổi',100,false),e:`Tổng hiện nay: ${mom} + ${kid} = ${mom+kid}. Sau ${yrs} năm mỗi người tăng ${yrs} tuổi: ${mom+kid} + ${yrs*2} = ${ans} (tuổi).`,n,lvl:'adv'}
+        :{t:`Hiện nay mẹ ${mom} tuổi, con ${kid} tuổi. Hỏi trước đây ${yrs} năm, tổng số tuổi của hai mẹ con là bao nhiêu tuổi?`,h:'',a:`${ans} tuổi`,o:bankOpts(ans,'tuổi',100,false),e:`Tổng hiện nay: ${mom} + ${kid} = ${mom+kid}. Trước ${yrs} năm mỗi người ít hơn ${yrs} tuổi: ${mom+kid} − ${yrs*2} = ${ans} (tuổi).`,n,lvl:'adv'};
     }
-    const give=r(2,6),leftB=r(3,8),half=give+leftB,ans=half*2;
-    return {t:`Lan có một số viên bi. Lan cho Hồng một nửa số bi, rồi cho tiếp Bình ${give} viên thì còn lại ${leftB} viên. Lúc đầu Lan có bao nhiêu viên bi?`,h:'<div class="emo">🔵</div>',a:`${ans} viên bi`,o:bankOpts(ans,'viên bi',100,false),e:`Trước khi cho Bình: ${leftB} + ${give} = ${half} viên (là một nửa). Lúc đầu: ${half} + ${half} = ${ans} (viên bi).`,n,lvl:'adv'};
+    if(k===1){
+      const [p1,p2,p3]=shuffle(names).slice(0,3),th=pick(things),u=th.split(' ')[0];
+      if(r(0,1)===0){
+        const d=r(3,12),half=r(d+3,28),ans=half*2,addMore=r(0,1)===1;
+        if(addMore){
+          const after=half+d;
+          return {t:`${p1} có một số ${th}. ${p1} cho ${p2} một nửa số ${u}, sau đó lại được mẹ cho thêm ${d} ${u} thì có tất cả ${after} ${u}. Lúc đầu ${p1} có bao nhiêu ${th}?`,h:`<div class="emo">${THI[th]}</div>`,a:`${ans} ${th}`,o:bankOpts(ans,th,100,false),e:`Trước khi được mẹ cho thêm (một nửa lúc đầu): ${after} − ${d} = ${half} (${u}). Lúc đầu có: ${half} + ${half} = ${ans} (${th}).`,n,lvl:'adv'};
+        }
+        const leftB=half-d;
+        return {t:`${p1} có một số ${th}. ${p1} cho ${p2} một nửa số ${u}, rồi cho tiếp ${p3} ${d} ${u} thì còn lại ${leftB} ${u}. Lúc đầu ${p1} có bao nhiêu ${th}?`,h:`<div class="emo">${THI[th]}</div>`,a:`${ans} ${th}`,o:bankOpts(ans,th,100,false),e:`Trước khi cho ${p3} (một nửa lúc đầu): ${leftB} + ${d} = ${half} (${u}). Lúc đầu có: ${half} + ${half} = ${ans} (${th}).`,n,lvl:'adv'};
+      }
+      // Suy luận ngược 2 phép tính cộng/trừ liên tiếp trên đồ vật
+      const ch=pickChain3(98,8,1);
+      const s1=ch.op1==='+'?`được mẹ mua thêm ${ch.b} ${u}`:`cho ${p2} ${ch.b} ${u}`;
+      const s2=ch.op2==='+'?`rồi được ${p3} tặng thêm ${ch.c} ${u}`:`rồi cho ${p3} ${ch.c} ${u}`;
+      const inv2=ch.op2==='+'?'−':'+',inv1=ch.op1==='+'?'−':'+';
+      return {t:`Lúc đầu ${p1} có một số ${th}. Sau khi ${p1} ${s1}, ${s2} thì ${p1} có ${ch.ans} ${u}. Hỏi lúc đầu ${p1} có bao nhiêu ${th}?`,h:`<div class="emo">${THI[th]}</div>`,a:`${ch.a} ${th}`,o:bankOpts(ch.a,th,100,false),e:`Giải ngược: ${ch.ans} ${inv2} ${ch.c} = ${ch.mid}; ${ch.mid} ${inv1} ${ch.b} = ${ch.a} (${th}).`,n,lvl:'adv'};
+    }
+    // Bài toán lời văn / biểu thức 2 phép tính cộng trừ liên tiếp ngẫu nhiên cả 4 cặp dấu (+,+), (+,−), (−,+), (−,−)
+    const ch=pickChain3(98,8,1);
+    if(r(0,1)===0){
+      return {t:`Tính giá trị biểu thức: ${ch.a} ${ch.op1} ${ch.b} ${ch.op2} ${ch.c} = ?`,h:'',a:String(ch.ans),o:bankOpts(ch.ans,'',100,false),e:`${ch.a} ${ch.op1} ${ch.b} = ${ch.mid}; ${ch.mid} ${ch.op2} ${ch.c} = ${ch.ans}.`,n,lvl:'adv'};
+    }
+    const s1=ch.op1==='+'?`có thêm ${ch.b} hành khách lên xe`:`có ${ch.b} hành khách xuống xe`;
+    const s2=ch.op2==='+'?`có thêm ${ch.c} hành khách lên xe`:`có ${ch.c} hành khách xuống xe`;
+    return {t:`Trên xe buýt đang có ${ch.a} hành khách. Đến bến thứ nhất ${s1}, đến bến thứ hai ${s2}. Hỏi lúc này trên xe buýt có bao nhiêu hành khách?`,h:'<div class="emo">🚌</div>',a:`${ch.ans} hành khách`,o:bankOpts(ch.ans,'hành khách',100,false),e:`Sau bến thứ nhất: ${ch.a} ${ch.op1} ${ch.b} = ${ch.mid}. Sau bến thứ hai: ${ch.mid} ${ch.op2} ${ch.c} = ${ch.ans} (hành khách).`,n,lvl:'adv'};
   }
   // Chủ đề 10, 12: So sánh 2 vế biểu thức & Đếm bảng phép tính đúng phạm vi 1000
   if((n>=48&&n<=54)||(n>=59&&n<=63)||n===68||n===70){
@@ -16331,7 +16382,7 @@ if('serviceWorker' in navigator){
   let refreshing=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(!refreshing&&!inExam){refreshing=true;window.location.reload()}});
   window.addEventListener('load',()=>{
-    navigator.serviceWorker.register('./sw.js?v=4').then(reg=>reg.update()).catch(()=>{});
+    navigator.serviceWorker.register('./sw.js?v=5').then(reg=>reg.update()).catch(()=>{});
   });
 }
 </script>
