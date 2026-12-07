@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vui-hoc-lop2-safari-v3';
+const CACHE_NAME = 'vui-hoc-lop2-safari-v4';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
